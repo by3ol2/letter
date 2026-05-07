@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>편지 to 아빠</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Nanum+Myeongjo&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nanum Myeongjo', serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f5c0d0;
+    }
+
+    .phone-wrapper {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── 배경 ── */
+     .bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://i.ibb.co/gMqLGMCb/i-Phone-16-50.png');
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+ 
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── SCREEN 1: 닫힌 봉투 ── */
+    #screen-1 {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    #screen-1 .hint {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 22px;
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.25);
+      letter-spacing: 1px;
+    }
+
+    #screen-1 .envelope-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      width: 72%;
+      max-width: 300px;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.18));
+      transition: transform 0.18s ease, filter 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #screen-1 .envelope-btn:active {
+      transform: scale(0.95);
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.22));
+    }
+    #screen-1 .envelope-btn img { width: 100%; display: block; }
+
+    /* ── SCREEN 2: 열린 봉투 ── */
+    #screen-2 {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 40px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    #screen-2.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .open-envelope-img {
+      width: 70%;
+      max-width: 280px;
+      display: block;
+      margin: 0 auto 36px;
+      filter: drop-shadow(0 8px 28px rgba(0,0,0,0.18));
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .btn-confirm {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(8px);
+      border: none;
+      border-radius: 50px;
+      padding: 16px 0;
+      width: 84%;
+      font-family: 'Nanum Myeongjo', serif;
+      font-size: 18px;
+      color: #333;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      transition: background 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-confirm:active { transform: scale(0.97); background: rgba(255,255,255,0.95); }
+
+    /* ── SCREEN 3: 편지지 ── */
+    #screen-3 {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 36px;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #screen-3.visible {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .letter-card {
+      background: #fffdf0;
+      border-radius: 16px;
+      width: 88%;
+      max-height: 78vh;
+      overflow-y: auto;
+      padding: 28px 24px 24px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+      position: relative;
+      /* 편지지 줄 배경 */
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent,
+          transparent 35px,
+          #f0c060 35px,
+          #f0c060 36px
+        );
+      background-size: 100% 36px;
+      background-position: 0 52px;
+    }
+
+    .letter-to {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 22px;
+      color: #333;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed #f0c060;
+    }
+
+    .letter-body {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 20px;
+      line-height: 36px;
+      color: #2b2b2b;
+      min-height: 360px;
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
+
+    .letter-from {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 20px;
+      color: #444;
+      text-align: right;
+      margin-top: 20px;
+    }
+
+    .btn-done {
+      margin-top: 20px;
+      background: rgba(255,182,193,0.85);
+      backdrop-filter: blur(8px);
+      border: none;
+      border-radius: 50px;
+      padding: 16px 0;
+      width: 84%;
+      font-family: 'Nanum Myeongjo', serif;
+      font-size: 18px;
+      color: #333;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      transition: background 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+    .btn-done:active { transform: scale(0.97); }
+
+    /* 페이드 오버레이 */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0);
+      z-index: 5;
+      pointer-events: none;
+      transition: background 0.5s;
+    }
+    #overlay.dim { background: rgba(0,0,0,0.35); }
+  </style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div id="overlay"></div>
+
+<div class="phone-wrapper">
+
+  <!-- SCREEN 1: 닫힌 봉투 -->
+  <div id="screen-1">
+    <p class="hint">편지를 눌러주세요</p>
+    <button class="envelope-btn" id="btn-open" aria-label="편지 열기">
+      <img src="https://i.ibb.co/Kxp8H4rv/Envelope.png" alt="편지 봉투" />
+    </button>
+  </div>
+
+  <!-- SCREEN 2: 열린 봉투 -->
+  <div id="screen-2">
+    <img class="open-envelope-img" src="https://i.ibb.co/bgSmVnwT/Open-envelope-with-a-letter.png" alt="열린 편지 봉투" />
+    <button class="btn-confirm" id="btn-read">편지 확인하기</button>
+  </div>
+
+  <!-- SCREEN 3: 편지지 -->
+  <div id="screen-3">
+    <div class="letter-card">
+      <div class="letter-to">To. 아빠</div>
+      <!-- ✏️ 편지 내용을 아래에서 수정하세요 -->
+      <div class="letter-body">아빠~~ 별이예요.
+어느덧 2026년이고, 눈 감았다 뜨니 5월이네요. 요즘엔 진짜 시간이 빨리 갑니다... 흰 머리도 생기고요. 이번 어버이날은 인도에서 보내시겠네요. 요즘은 통신이 발달해서 지구 반대편에 있어도 끄덕없다죠? 이 편지가 인도까지 잘 도착하길 바랍니다. 
+사실 저번 주에 집에 갔을 때 직접 만나 마음을 전했어야 하는데 미처 그러지 못했네요. 올해는 제가 배운 것들로 이렇게 색다르게 편지 보내봐요. 어떤가요??
+
+이제 재입학한지 1년이 지났고, 알찬 학기를 또 보내고 있네요. 한 가지 흠이 있다면 너무 바쁘다는 것~ 집에 자주 찾아가지 못해도 슬퍼하지 말아주세요. 저도 슬퍼요... 
+엄마아빠의 믿음과 서포트를 등에 업고 든든하게 나아가고 있어요. 프로젝트도 많고 고민도 많지만, 그래도 스스로 꽤 열심히 살아가고 있다고 느껴요. 물론 중간중간 흔들릴 때도 있지만, 엄마아빠가 항상 믿어주고 응원해주니까 다시 중심 잡고 일어날 수 있게 됩니다. 올해도 아낌없이 서포트해줘서 정말 감사해요. 당연한 거 하나 없다는 걸 요즘 더 많이 느껴요.
+
+올해 아빠도 출장이 유독 많고 바쁜 것 같군요. 피곤하겠어유. 출장도 많고 여기저기 다니느라 피곤할 텐데 운동까지 열심히 하는 거 보면 참 대단합니다. 왜냐면 저는 그렇게 못해서요... 체력이 진짜 좋아진 것 같긴 한데… 가끔은 너무 몰아붙이는 것 같아서 조금 걱정됩니다. 운동 타이머를 맞춰놓고 최대 한 시간 반 이하로 운동하는 게 어떄요? 그래도 저보다 훨씬 건강해 보이니까 다행입니다 ㅎㅎ.
+
+올해도 참 여러 일들이 있었죠. 좋은 일도 있었고 정신없이 지나간 순간들도 많았는데, 그럴 때마다 늘 제 편이 되어줘서 마음이 따뜻해집니다. 올해가 반절도 안 지났지만 벌써 참 많은 일이 있었죠. 항상 믿어주시고 실수를 보듬어 주셔서 참 고마워요. 제가 어디가서 이렇게 시행착오를 겪겠습니까? 이제 이럴 날 얼마 안 남았다 생각하고 좀 더 힘내주세요 ㅎㅎ. 
+저도 엄마아빠의 노력이 헛되지 않게 영차영차하고 있으니까 너무 걱정하지 마세요. 아니다 이제는 걱정이 좀 덜 되나요? 잘 모르겠네요... 
+아직 배우는 과정이라 서툴긴 하지만, 조금씩 단단해지고 있는 것 같기도 합니다... 요즘은 정말 내 자신이 애새끼 같다가도 꽤 어른같을 때도 있고 그렇게 오락가락하네요. 
+
+아빠, 늘 고맙고 사랑합니다.
+몸 건강 잘 챙기고, 인도에서 길거리 음식 함부로 먹고 탈나지 말고 조심히 돌아오이소.
+어버이날 축하합니다  </div>
+      <!-- ✏️ 보내는 사람 이름을 아래에서 수정하세요 -->
+      <div class="letter-from">철 아직 안 든 별이가</div>
+    </div>
+    <button class="btn-done" id="btn-done">다 읽었어요</button>
+  </div>
+
+</div>
+
+<script>
+  const s1 = document.getElementById('screen-1');
+  const s2 = document.getElementById('screen-2');
+  const s3 = document.getElementById('screen-3');
+  const overlay = document.getElementById('overlay');
+
+  // 봉투 클릭 → 열린 봉투 화면
+  document.getElementById('btn-open').addEventListener('click', () => {
+    overlay.classList.add('dim');
+    s2.classList.add('visible');
+  });
+
+  // 편지 확인하기 → 편지지 화면
+  document.getElementById('btn-read').addEventListener('click', () => {
+    s3.classList.add('visible');
+  });
+
+  // 다 읽었어요 → 처음으로
+  document.getElementById('btn-done').addEventListener('click', () => {
+    s3.classList.remove('visible');
+    setTimeout(() => {
+      s2.classList.remove('visible');
+      overlay.classList.remove('dim');
+    }, 300);
+  });
+</script>
+
+</body>
+</html>
